@@ -19,9 +19,14 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class MCPClient:
-    def __init__(self, server_url: str = "http://localhost:8000"):
+    def __init__(self, server_url: str = "http://localhost:8000", api_key: str = None, application: str = None, instance: str = None):
         self.server_url = server_url
-        self.client = httpx.AsyncClient(timeout=30.0)
+        headers = {
+            "x-windmcp-apiKey": api_key,
+            "x-windmcp-application": application,
+            "x-windmcp-instance": instance,
+        }
+        self.client = httpx.AsyncClient(timeout=30.0, headers=headers)
 
     async def close(self):
         """Close the HTTP client"""
@@ -279,6 +284,10 @@ Examples:
         help='Run in interactive mode for manual testing'
     )
 
+    parser.add_argument('--api-key', type=str, required=True, help='API Key for x-windmcp-apiKey header')
+    parser.add_argument('--application', type=str, required=True, help='Application name for x-windmcp-application header')
+    parser.add_argument('--instance', type=str, required=True, help='Instance ID for x-windmcp-instance header')
+
     return parser.parse_args()
 
 async def main():
@@ -290,7 +299,12 @@ async def main():
     print("Make sure the MCP Server is running before testing.")
     print()
 
-    client = MCPClient(server_url=args.server)
+    client = MCPClient(
+        server_url=args.server,
+        api_key=args.api_key,
+        application=args.application,
+        instance=args.instance
+    )
 
     try:
         if args.interactive:
